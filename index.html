@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentijn?</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <img src="image.jpg" alt="Valentijn afbeelding" class="hero">
+        <h1 id="question">Wil je mijn valentijn zijn?</h1>
+
+        <div class="buttons">
+            <button id="yesBtn">Ja 💖</button>
+            <button id="noBtn">Nee 🙃</button>
+        </div>
+
+        <form id="form" action="mailto:chiel.willemse1402@gmail.com" method="POST" enctype="text/plain">
+            <h2>Yes! 💌</h2>
+            <input type="text" name="Naam" placeholder="Je naam" required>
+            <textarea name="Bericht" placeholder="Zeg iets liefs..." required></textarea>
+            <button type="submit">Verstuur</button>
+        </form>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
