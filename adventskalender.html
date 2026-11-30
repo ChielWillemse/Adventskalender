@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventskalender</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --pine: #59182D;
+    --pine-dark: #270914;
+    --red: #C6A15B;
+    --pink: #C6A15B;
+    --cream: #F5EBDD;
+    --gold: #C6A15B;
+    --ink: #270914;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 2rem 1rem 3rem;
+    font-family: "Montserrat", sans-serif;
+    color: var(--cream);
+    background: radial-gradient(circle at top, var(--pine) 0%, var(--pine-dark) 100%) fixed;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    font-weight: 600;
+    color: var(--cream);
+  }
+
+  header p {
+    margin: .4rem 0 0;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--cream);
+    opacity: .9;
+  }
+
+  .grid {
+    max-width: 760px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+  }
+
+  .door {
+    aspect-ratio: 1;
+    border: 1px solid rgba(198,161,91,.65);
+    border-radius: 18px;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-weight: 600;
+    color: var(--cream);
+    background: #59182D;
+    box-shadow: inset 0 0 0 1px rgba(198,161,91,.15), 0 4px 0 rgba(0,0,0,.25);
+    cursor: pointer;
+    position: relative;
+    transition: transform .15s, background .15s;
+  }
+
+  .door:nth-child(3n+2) {
+    background: #35101D;
+  }
+
+  .door:nth-child(3n+3) {
+    background: #74404B;
+  }
+
+  .door:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+  }
+
+  .door:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  /* Vandaag */
+  .door.today {
+    box-shadow: inset 0 0 0 2px var(--gold), 0 4px 0 rgba(0,0,0,.25);
+  }
+
+  .door.today::after {
+    content: "🎀";
+    position: absolute;
+    top: -8px;
+    right: -4px;
+    font-size: 1.3rem;
+  }
+
+  /* Geopend */
+  .door.open {
+    background: var(--cream);
+    color: var(--ink);
+    border-color: var(--gold);
+    box-shadow: inset 0 0 0 2px var(--gold), 0 4px 0 rgba(0,0,0,.25);
+  }
+
+  .door.open .num { display: none; }
+  .door.open .emoji { display: block; }
+
+  .emoji {
+    display: none;
+    font-size: clamp(1.8rem, 7vw, 2.6rem);
+  }
+
+  .door.shake { animation: shake .4s; }
+
+  @keyframes shake {
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* Pop-up met boodschap */
+  dialog {
+    width: min(90vw, 380px);
+    border: 1px solid var(--gold);
+    border-radius: 24px;
+    padding: 1.8rem 1.5rem 1.5rem;
+    text-align: center;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Montserrat", sans-serif;
+  }
+
+  dialog::backdrop {
+    background: rgba(39, 9, 20, 0.8);
+  }
+
+  dialog .big {
+    font-size: 3.5rem;
+  }
+
+  dialog h2 {
+    margin: .3rem 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #59182D;
+  }
+
+  dialog p {
+    margin: .5rem 0 1.2rem;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  dialog button {
+    font: inherit;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    padding: .6rem 1.6rem;
+    background: var(--gold);
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* Playlistknop */
+  #playlistButton {
+    display: none;
+    width: fit-content;
+    margin: 0 auto 1rem;
+    padding: .65rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--gold);
+    background: var(--gold);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: opacity .2s, transform .2s;
+  }
+
+  #playlistButton:hover {
+    opacity: .8;
+    transform: translateY(-2px);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translate(-50%, 150%);
+    background: var(--cream);
+    color: var(--ink);
+    padding: .7rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--gold);
+    transition: transform .3s;
+    max-width: 90vw;
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+  }
+
+  .toast.show {
+    transform: translate(-50%, 0);
+  }
+
+  /* Sneeuw */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #F5EBDD, transparent),
+      radial-gradient(2px 2px at 90px 120px, #C6A15B, transparent),
+      radial-gradient(2px 2px at 160px 60px, #F5EBDD, transparent),
+      radial-gradient(2px 2px at 230px 180px, #C6A15B, transparent);
+    background-size: 260px 220px;
+    opacity: .35;
+    animation: snow 14s linear infinite;
+  }
+
+  @keyframes snow {
+    to { background-position: 40px 220px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before, .door.shake { animation: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎄 Adventskalender 🎄</h1>
+  <p>Liefste Noor, elke dag een kleine verrassing speciaal voor jou!</p>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<dialog id="dialog">
+  <div class="big" id="dEmoji"></div>
+  <h2 id="dTitle"></h2>
+  <p id="dText"></p>
+
+  <a id="playlistButton" href="#" target="_blank" rel="noopener noreferrer">
+    Beluister de playlist ↗
+  </a>
+
+  <button id="dClose">Sluiten</button>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ▼ TESTMODUS
+  const TEST_MODE = false;
+
+  // ▼ PLAK HIER JE SPOTIFY PLAYLISTLINK
+  const PLAYLIST_URL = "https://open.spotify.com/playlist/4ok8nnGJLigQckhE2tJvnk?si=8d821c6b7f0b4bbc";
+
+  const MESSAGES = [
+    { e: "🎄", t: "Welkom bij jouw adventskalender! 24 dagen lang elke dag een kleine boodschap/verrassing. Ik hoop dat je het leuk gaat vinden!" },
+
+    { e: "💌", t: "Ik hou van hoe je me aankijkt. Je hebt zo'n lieve, zachte blik waardoor ik spontaan moet glimlachen. Ik hoop dat je weet hoe mooi je bent. 💋" },
+
+    { e: "📚", t: "Heel veel succes met je examens! Je gaat dat goed doen, geloof in jezelf! ❤️" },
+
+    { e: "🎁", t: "Eerste echte cadeautje! Ik hoop dat je het leuk vindt en dat ik een goede kleur heb gekozen." },
+
+    { e: "🎧", t: "Ik heb een playlist voor jou gemaakt. Sommige nummers moet je echt kennen, andere doen me aan jou denken. Veel luisterplezier!" },
+
+    { e: "📸", t: "We hebben precies nog niet genoeg foto's samen. Volgende keer in Antwerpen neem ik je mee naar een photobooth" },
+
+    { e: "🎬", t: "Movie night! Jij kiest de film, ik regel de snacks." },
+
+    { e: "💋", t: "Kusjes voor als ik niet in de buurt ben 💋" },
+
+    { e: "🎁", t: "Tweede cadeautje! Voor een warm drankje tijdens deze koude dagen" },
+
+    { e: "🧴", t: "Tegoedbon voor een massage." },
+
+    { e: "💬", t: "" },
+
+    { e: "🌃", t: "Kerstlichtjes, een avondwandeling en iets lekkers voor onderweg. Lijkt me een goeie planning voor binnenkort." },
+
+    { e: "🎶", t: "" },
+
+    { e: "🎁", t: "Derde cadeautje! We gaan samen eens naar een sieraden winkel en mag je iets leuk uitkiezen!" },
+
+    { e: "🍒", t: "Een kleine snack, omdat je zo zoet bent als een kersje. (sorry cringe)" },
+
+    { e: "🍕", t: "Pizza date! Jij kiest wat we bestellen en ik betaal. Volgens mij een vrij goeie deal." },
+
+   { e: "🫶", t: "Ik vind het echt leuk hoe hard ik mezelf kan zijn bij jou. Dat is niet vanzelfsprekend." },
+
+    { e: "🍝", t: "Stuur mij een gerecht dat je graag zou willen eten, dan maak ik het met plezier voor ons klaar." },
+
+    { e: "🎁", t: "Vierde cadeautje! Deze parfum is super makkelijk voor onderweg. Hopelijk vind je hem lekker ruiken!" },
+
+    { e: "📱", t: "" },
+
+    { e: "📷", t: "" },
+
+    { e: "🌟", t: "Kleine reminder dat ik het altijd naar mijn zin heb met jou. Zelfs als we eigenlijk helemaal niets speciaals doen." },
+
+    { e: "😉", t: "Nog één dagje! Ik hoop dat je de afgelopen weken een beetje genoten hebt. Morgen is het eindelijk zo ver!" },
+
+    { e: "🎁", t: "En dan het laatste cadeau! Ik heb hier toch wat langer over nagedacht dan over de andere cadeautjes. Hopelijk vind je het leuk. Fijne Kerst! ❤️" }
+  ];
+
+
+
+  const KEY = "adventskalender-geopend";
+  const grid = document.getElementById("grid");
+  const dialog = document.getElementById("dialog");
+  const toast = document.getElementById("toast");
+  const playlistButton = document.getElementById("playlistButton");
+
+  const now = new Date();
+  const isDecember = now.getMonth() === 11;
+  const today = now.getDate();
+
+  let opened = [];
+
+  try {
+    opened = JSON.parse(localStorage.getItem(KEY)) || [];
+  } catch (e) {}
+
+  if (TEST_MODE) opened = [];
+
+  const canOpen = n => TEST_MODE || (isDecember && n === today);
+
+  function save() {
+    if (TEST_MODE) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(opened));
+    } catch (e) {}
+  }
+
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(() => toast.classList.remove("show"), 2500);
+  }
+
+  function showMessage(n) {
+    const m = MESSAGES[n - 1];
+
+    document.getElementById("dEmoji").textContent = m.e;
+    document.getElementById("dTitle").textContent = n + " december";
+    document.getElementById("dText").textContent = m.t;
+
+    // Playlistknop alleen op 5 december tonen
+    if (n === 5) {
+      playlistButton.href = PLAYLIST_URL;
+      playlistButton.style.display = "block";
+    } else {
+      playlistButton.style.display = "none";
+    }
+
+    dialog.showModal();
+  }
+
+  function render() {
+    grid.innerHTML = "";
+
+    MESSAGES.forEach((m, i) => {
+      const n = i + 1;
+      const b = document.createElement("button");
+
+      b.className = "door";
+
+      if (opened.includes(n)) b.classList.add("open");
+      if (isDecember && n === today) b.classList.add("today");
+
+      b.innerHTML = '<span class="num">' + n + '</span><span class="emoji">' + m.e + '</span>';
+      b.setAttribute("aria-label", "Vakje " + n);
+
+      b.addEventListener("click", () => {
+        if (opened.includes(n)) return showMessage(n);
+
+        if (canOpen(n)) {
+          opened.push(n);
+          save();
+          b.classList.add("open");
+          return showMessage(n);
+        }
+
+        b.classList.remove("shake");
+        void b.offsetWidth;
+        b.classList.add("shake");
+
+        showToast(n > today && isDecember || !isDecember
+          ? "Nog even geduld! Dit vakje kan je op " + n + " december openen 🎅"
+          : "Deze dag is al voorbij 🙈");
+      });
+
+      grid.appendChild(b);
+    });
+  }
+
+  document.getElementById("dClose").addEventListener("click", () => dialog.close());
+
+  dialog.addEventListener("click", e => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
