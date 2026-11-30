@@ -386,7 +386,7 @@
       b.className = "door";
 
       if (opened.includes(n)) b.classList.add("open");
-      if (isDecember && n === today) b.classList.add("today");
+      if (isDecember && n <= today) b.classList.add("today");
 
       b.innerHTML = '<span class="num">' + n + '</span><span class="emoji">' + m.e + '</span>';
       b.setAttribute("aria-label", "Vakje " + n);
