@@ -293,15 +293,17 @@
 
     { e: "🧴", t: "Tegoedbon voor een massage." },
 
-    { e: "💬", t: "" },
+    { e: "🫶", t: "Ik vind het echt leuk hoe hard ik mezelf kan zijn bij jou. Dat is niet vanzelfsprekend." },
 
     { e: "🌃", t: "Kerstlichtjes, een avondwandeling en iets lekkers voor onderweg. Lijkt me een goeie planning voor binnenkort." },
 
-    { e: "🎶", t: "" },
+    { e: "🍒", t: "Een kleine snack, omdat je zo zoet bent als een kersje. (sorry cringe)" },
 
     { e: "🎁", t: "Derde cadeautje! We gaan samen eens naar een sieraden winkel en mag je iets leuk uitkiezen!" },
 
-    { e: "🍒", t: "Een kleine snack, omdat je zo zoet bent als een kersje. (sorry cringe)" },
+    { e: "🎶", t: "" },
+
+    { e: "💬", t: "" },
 
     { e: "🍕", t: "Pizza date! Jij kiest wat we bestellen en ik betaal. Volgens mij een vrij goeie deal." },
 
@@ -342,7 +344,7 @@
 
   if (TEST_MODE) opened = [];
 
-  const canOpen = n => TEST_MODE || (isDecember && n === today);
+const canOpen = n => TEST_MODE || (isDecember && n <= today);
 
   function save() {
     if (TEST_MODE) return;
